@@ -13,6 +13,7 @@ type HTTPClient struct {
 	EnableTLS     bool
 }
 
+// This is kind of builder (HTTPClientBuilder) and it builds the final product (HTTPClient)
 type HTTPClientBuilder struct {
 	client HTTPClient
 }

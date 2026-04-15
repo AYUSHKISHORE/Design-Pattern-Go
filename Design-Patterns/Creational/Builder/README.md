@@ -385,13 +385,131 @@ A common Go alternative is **Functional Options**.
 
 ---
 
-## 13. Interview-ready explanation
+## 13. Builder vs “Build on the Product Itself”
+
+A common question is:
+
+> Why do we need `HTTPClientBuilder`?  
+> Can we not put `Build()` directly on `HTTPClient` itself?
+
+Example idea:
+
+```go
+func (c *HTTPClient) Build() (*HTTPClient, error) {
+	if c.BaseURL == "" {
+		return nil, fmt.Errorf("base URL is required")
+	}
+	return c, nil
+}
+```
+
+### Is that possible?
+
+Yes, it is possible.
+
+In Go, this simpler style can work fine.
+
+In that design, the same `HTTPClient` is:
+
+- the object being configured
+- the final object being used
+
+So functionally, it works.
+
+---
+
+### Then why use `HTTPClientBuilder`?
+
+Because a separate builder gives better separation between:
+
+- construction phase
+- final usable object
+
+That makes the design more explicit.
+
+#### With `HTTPClientBuilder`
+- `HTTPClientBuilder` = builder
+- `HTTPClient` = final product
+
+#### With `Build()` on `HTTPClient`
+- `HTTPClient` = object under construction
+- `HTTPClient` = final product
+
+So the same object is doing both jobs.
+
+---
+
+### 1. Clearer construction flow
+
+When someone sees:
+
+```go
+NewHTTPClientBuilder()
+```
+
+they immediately understand:
+
+> this object is still being constructed
+
+That makes the intent very clear.
+
+---
+
+### 2. Safer finalization
+
+A separate builder makes it easier to say:
+
+> only after `Build()` succeeds, the final object should be considered valid and ready to use
+
+This is helpful when the object has required fields or validation rules.
+
+---
+
+### 3. Better pattern purity
+
+Classic Builder pattern usually has:
+
+- **Builder**
+- **Product**
+
+That means the builder is separate from the final object.
+
+So if the goal is to teach or demonstrate Builder pattern properly, `HTTPClientBuilder` is clearer.
+
+---
+
+### So is `Build()` on `HTTPClient` still Builder?
+
+It is **builder-like**, but it is not the **classic / textbook Builder pattern** in the cleanest form.
+
+Why?
+
+Because there is no separate builder object.
+
+The same `HTTPClient` is both:
+
+- being built
+- acting like the builder
+
+So the safest explanation is:
+
+> Putting `Build()` on `HTTPClient` is a valid simpler design in Go, but using a separate `HTTPClientBuilder` is a clearer and more textbook implementation of the Builder pattern.
+
+---
+
+### Interview-ready answer
+
+> Yes, we can put `Build()` on `HTTPClient` itself, and that can work in Go. But a separate `HTTPClientBuilder` is clearer because classic Builder pattern usually separates the Builder from the final Product. This gives better pattern clarity, safer construction flow, and cleaner teaching value.
+
+---
+
+## 14. Interview-ready explanation
 
 > Builder is a creational design pattern used when an object has many optional fields, defaults, or validation rules. Instead of using a large constructor with many parameters, we create the object step by step using a builder and call `Build()` at the end. This improves readability, maintainability, and controlled object creation.
 
 ---
 
-## 14. Common interview questions
+## 15. Common interview questions
 
 ### Q1. Why not just use a constructor with many parameters?
 Because long parameter lists are hard to read, easy to misuse, and difficult to extend.
@@ -411,13 +529,13 @@ No. For small structs, a struct literal or simple constructor is better.
 
 ---
 
-## 15. One-line recap
+## 16. One-line recap
 
 > Builder = construct a complex object step by step.
 
 ---
 
-## 16. Memory trick
+## 17. Memory trick
 
 Ask yourself:
 
